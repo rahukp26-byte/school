@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ഈദ് പോസ്റ്റർ ജനറേറ്റർ</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"/>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Noto Sans Malayalam', sans-serif;
+  background: #eef2f7;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.container {
+  background: #fff;
+  padding: 20px;
+  border-radius: 20px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  margin-top: 20px;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 30px;
+  border: none;
+  font-size: 16px;
+}
+
+input, select {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+button {
+  background: red;
+  color: white;
+  font-weight: bold;
+}
+
+.crop-box {
+  width: 100%;
+  height: 280px;
+  overflow: hidden;
+  margin-top: 10px;
+  border-radius: 15px;
+  background: #ddd;
+}
+
+#preview {
+  width: 100%;
+  display: none;
+}
+
+#downloadLink {
+  display: none;
+  background: green;
+  color: white;
+  padding: 12px;
+  border-radius: 30px;
+  margin-top: 10px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+canvas {
+  margin-top: 20px;
+  max-width: 100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2> പോസ്റ്റർ നിർമ്മിക്കാൻ</h2>
+
+<input type="text" id="name" placeholder="നിങ്ങളുടെ പേര് നൽകുക">
+<input type="text" id="school" placeholder="സ്കൂൾ പേര് നൽകുക">
+
+<select id="exam">
+  <option value="">SELECT CLASS</option>
+  <option value="LKG">LKG</option>
+  <option value="UKG">UKG</option>
+  <option value="CLASS 01">CLASS 01</option>
+  <option value="CLASS 02">CLASS 02</option>
+  <option value="CLASS 03">CLASS 03</option>
+  <option value="CLASS 04">CLASS 04</option>
+  <option value="CLASS 05">CLASS 05</option>
+  <option value="CLASS 06">CLASS 06</option>
+  <option value="CLASS 07">CLASS 07</option>
+  <option value="CLASS 08">CLASS 08</option>
+  <option value="CLASS 09">CLASS 09</option>
+  <option value="SSLC">SSLC</option>
+  <option value="PLUS ONE">PLUS ONE</option>
+  <option value="PLUS TWO">PLUS TWO</option>
+</select>
+
+<input type="file" id="photo">
+<p>👆 നിങ്ങളുടെ ഫോട്ടോ Upload ചെയ്യുക</p>
+
+<div class="crop-box">
+  <img id="preview">
+</div>
+
+<button onclick="cropImage()">ഫോട്ടോ ക്രോപ്പ് ചെയ്യുക</button>
+<button onclick="generatePoster()">പോസ്റ്റർ ഉണ്ടാക്കുക</button>
+<button onclick="resetAll()">വീണ്ടും ചെയ്യുക</button>
+
+<a id="downloadLink">ഡൗൺലോഡ് ചെയ്യാൻ</a>
+
+</div>
+
+<canvas id="canvas" width="1080" height="1920"></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+<script>
+let cropper;
+let croppedImage;
+
+const photo = document.getElementById('photo');
+const preview = document.getElementById('preview');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+photo.onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    preview.src = reader.result;
+    preview.style.display = 'block';
+
+    if (cropper) cropper.destroy();
+
+    cropper = new Cropper(preview, {
+      aspectRatio: 1,
+      viewMode: 1
+    });
+  };
+
+  reader.readAsDataURL(file);
+};
+
+function cropImage() {
+  if (!cropper) return;
+
+  const canvasCrop = cropper.getCroppedCanvas({
+    width: 500,
+    height: 500
+  });
+
+  croppedImage = canvasCrop.toDataURL("image/png");
+  preview.src = croppedImage;
+}
+
+function generatePoster() {
+  const name = document.getElementById('name').value;
+  const school = document.getElementById('school').value;
+  const exam = document.getElementById('exam').value;
+
+  if (!name || !croppedImage) {
+    alert("പേരും ഫോട്ടോയും ആവശ്യമാണ്");
+    return;
+  }
+
+  const bg = new Image();
+
+  bg.onload = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.drawImage(bg, 0, 0, 1080, 1920);
+
+    const img = new Image();
+
+    img.onload = () => {
+
+      // Circle Photo
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(540, 700, 200, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(img, 340, 500, 400, 400);
+      ctx.restore();
+
+      ctx.textAlign = "center";
+
+      function drawTextBg(text, x, y, size, color) {
+        ctx.font = "bold " + size + "px Noto Sans Malayalam";
+
+        const padding = 20;
+        const textWidth = ctx.measureText(text).width;
+
+        const boxWidth = textWidth + padding;
+        const boxHeight = size + padding;
+
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.fillRect(x - boxWidth/2, y - size, boxWidth, boxHeight);
+
+        ctx.fillStyle = color;
+        ctx.fillText(text, x, y);
+      }
+
+      // Text Colors
+      drawTextBg(name, 540, 950, 65, "red");
+      drawTextBg(school, 540, 1000, 40, "black");
+      drawTextBg(exam, 540, 1050, 40, "red");
+
+      const link = document.getElementById("downloadLink");
+      link.href = canvas.toDataURL("image/png");
+      link.download = "eid-poster.png";
+      link.style.display = "block";
+    };
+
+    img.src = croppedImage;
+  };
+
+  bg.onerror = () => {
+    alert("Background image load ആയില്ല! lss.png check ചെയ്യുക");
+  };
+
+  // ✅ UPDATED BACKGROUND
+  bg.src = "lss.png";
+}
+
+function resetAll() {
+  document.getElementById('name').value = "";
+  document.getElementById('school').value = "";
+  document.getElementById('exam').value = "";
+  document.getElementById('photo').value = "";
+
+  preview.style.display = "none";
+  preview.src = "";
+
+  if (cropper) {
+    cropper.destroy();
+    cropper = null;
+  }
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  document.getElementById("downloadLink").style.display = "none";
+
+  croppedImage = null;
+}
+</script>
+
+</body>
+</html>
